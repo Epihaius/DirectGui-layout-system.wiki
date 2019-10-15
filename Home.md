@@ -23,7 +23,7 @@ main_sizer = gui.sizer
 Sometimes it can be useful to have a sizer with a minimum size, regardless of its contents. For this purpose, a sizer can be given a "default size", i.e. its minimum size without any items:
 
 ```python
-sizer.set_default_size((width, height))
+sizer.default_size = (width, height)
 ```
 
 When a layout is complete or edited, or the minimum size of a widget has changed due to a property change, `GUI.layout` needs to be called to update the layout:
@@ -79,7 +79,7 @@ A Widget or Sizer instance also keeps a reference to the SizerItem that manages 
 
 ```python
 # retrieve the third item in the sizer
-sizer_item = sizer.get_item(2)
+sizer_item = sizer.items[2]
 
 # do something with the actual item that was added, but only if it's a widget
 # (and not a size or sub-sizer)
