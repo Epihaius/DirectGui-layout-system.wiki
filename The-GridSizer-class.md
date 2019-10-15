@@ -13,7 +13,25 @@ sizer1 = GridSizer(rows=0, columns=3)
 sizer2 = GridSizer(rows=4, columns=0)
 ```
 
-Unlike with regular sizers, items cannot be inserted, only appended. Also note that removing an item might cause any items added after it to move into a different row or column, with potentially undesirable results.
+Unlike regular sizers, a grid sizer needs to be rebuilt after an item is inserted (not after an item is appended).
+A rebuild is also needed after the removal of an item. (Also note that removing an item might cause any items added after it to move into a different row or column, with potentially undesirable results.)
+
+The methods to add/insert and remove items take a `rebuild` argument which is `True` by default. However, if a piece of code contains multiple calls to such methods, it is more efficient to pass in `False` for this argument and call `GridSizer.rebuild` explicitly afterwards, as rebuilding can be slow if the grid sizer contains many items.
+
+IMPORTANT: the SizerItem instance referenced by a widget or sub-sizer in a GridSizer is **replaced** with a new one each time the grid sizer is rebuilt. Therefore, it is not advisable to keep a pointer to it with the intent to pass it into a call to `GridSizer.remove_item` as this will result in a crash if the grid sizer has been rebuilt in the meantime.
+
+```python
+# an item is appended; the rebuild argument is ignored
+sizer.add(widget1)
+# an item is inserted; rebuilding is required, but it should not be done in
+# successive calls, as this would unnecessarily slow things down; it will be
+# requested explicitly after those calls
+sizer.add(widget2, index=2, rebuild=False)
+sizer.add(widget3, index=4, rebuild=False)
+sizer.remove_item(undesired_widget.sizer_item, rebuild=False)
+# now request a rebuild of the grid sizer
+sizer.rebuild()
+```
 
 
 ## Internal borders
@@ -44,21 +62,42 @@ sizer.add(widget2, proportion_h=1., proportion_v=2.)
 
 It is important to note that the largest of all horizontal proportions set for the widgets of one and the same column will be applied to all of those widgets (for which a non-zero proportion is requested). Similarly, the largest of all vertical proportions set for the widgets of one and the same row will be applied to all of those proportionately-sized widgets.
 
-Sometimes it may be desirable to have a column resize proportionately, but not any of its items (e.g. because they are all intended to be right-aligned within that column). It is not possible to apply a proportion to a row or column directly, but a workaround is to add a `(0, 0)` size with that proportion (the size will not be visible, as it will only be resized horizontally):
+Sometimes it may be desirable to have a row or column resize proportionately, but not any of its items (e.g. because they are all intended to be right-aligned within a column). To that end, an explicit proportion can be applied to a row or column:
 
 ```python
 # create a grid sizer with 2 columns
 sizer = GridSizer(columns=2)
-# initialize the proportion of the first column to 1.
-sizer.add((0, 0), proportion_h=1.)
-# initialize the proportion of the second column to 2.
-sizer.add((0, 0), proportion_h=2.)
-# widget1 (added to the first column) will use a horizontal proportion of 1.,
-# *NOT* .5!
-sizer.add(widget1, proportion_h=.5)
+# set an explicit horizontal proportion for the first column
+# (note that set_*_proportion methods also take a rebuild argument, but in
+# this example the grid sizer is still empty, so it can be left to its
+# default value of True to rebuild the grid sizer twice in succession
+# without any noticeable slowdown)
+sizer.set_column_proportion(index=0, proportion=.5)
+# set an explicit horizontal proportion for the second column
+sizer.set_column_proportion(index=1, proportion=1.)
+# widget1 (added to the first column) will use a horizontal proportion of 0.5,
+# *NOT* 2.0!
+sizer.add(widget1, proportion_h=2.)
 # widget2 (added to the second column) will not use a horizontal proportion
 # at all, but will instead be right-aligned
 sizer.add(widget2, alignment_h="right")
+```
+
+When an explicit proportion is set for a row or column, it overrides the corresponding proportions that have been requested for the items themselves.
+
+It is also possible to clear an explicitly set proportion, in which case the largest of the corresponding proportions requested for the items themselves is used instead:
+
+```python
+# clear the explicit horizontal proportion that was set for the third column
+sizer.clear_column_proportion(index=2, rebuild=False)
+# clear the explicit vertical proportions that were set for any rows
+sizer.clear_row_proportions(rebuild=False)
+sizer.rebuild()
+```
+
+```python
+# clear the explicit proportions that were set for any rows or columns
+sizer.clear_proportions()
 ```
 
 ### Expanding
