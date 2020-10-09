@@ -255,7 +255,7 @@ sizer.add(widget3, proportions=(1., 0.))
 ```
 
 The code above will produce a layout in which the middle widget looks smaller than the other two, due to the borders not being taken into account when distributing the available width to their columns.
-If this is a problem, it might be preferable to insert size tuples in between the widgets, even though these additional objects will make computing the layout less efficient. But in case these borders are all equal and should appear between all widgets, [inserting gaps](https://github.com/Epihaius/DGui-layout-sys-test#inserting-gaps-between-rows-and-columns) between the columns would be an even better solution.
+If this is a problem, it might be preferable to insert size tuples in between the widgets, even though these additional objects will make computing the layout less efficient. But in case these borders are all equal and should appear between all widgets, [inserting gaps](https://github.com/Epihaius/DirectGui-layout-system/wiki#inserting-gaps-between-rows-and-columns) between the columns would be an even better solution.
 
 
 ## Aligning an object within its cell
