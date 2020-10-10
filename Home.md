@@ -170,7 +170,7 @@ sizer.add(widget, borders=borders)
 The minimum size of a cell is the sum of the minimum size of the contained object and the borders around that object.
 
 
-## Requesting space for cells in a row or column using proportions
+## Requesting space for cells using row or column proportions
 
 The available space in a sizer depends on the minimum sizes of its rows and columns and the gaps between them. When there is more than strictly needed by a row or column, a choice needs to be made regarding the use of this space.
 
