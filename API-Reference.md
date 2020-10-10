@@ -8,7 +8,7 @@ The amount (in pixels) of horizontal and/or vertical space to be added between t
 
 ### `destroy`()
 This method will destroy all of the cells and their objects as well.  
-It is usually not necessary to call this method directly; it gets called automatically when removing this sizer's cell using `Sizer.remove_cell(cell, destroy=True)` from the containing sizer.
+It is usually not necessary to call this method directly; it gets called automatically when removing this sizer's cell from the containing sizer using `Sizer.remove_cell(cell, destroy=True)`.
 <br/><br/>
 
 ### `clear`(destroy_cells: _bool_)
@@ -129,6 +129,7 @@ This method should usually be called on the main sizer associated with the windo
 <br/><br/>
 
 ### **Public attributes**
+**`type` -> str:** `"sizer"`.  
 **`prim_dir` -> str:** the primary direction in which objects are added to this sizer.  
 **`prim_limit` -> int:** the maximum number of objects that can be added along the primary direction of this sizer.  
 **`gaps` -> int tuple:** the horizontal and vertical space between the columns and rows of this sizer.  
@@ -137,4 +138,103 @@ This method should usually be called on the main sizer associated with the windo
 **`sizer_cell` -> SizerCell:** the cell that this sizer is contained in (if it's a sub-sizer).  
 **`default_size` ->  int tuple:** the minimum size of this sizer without any cells.  
 **`min_size` ->  int tuple:** the minimum size of this sizer needed to accommodate all of its cells.  
-**`cells` -> list:** the cells in this sizer.  
+**`cells` -> list:** the cells in this sizer.
+<br/><br/>
+
+## class `SizerCell`
+
+### `__init__`(sizer: _Sizer_, obj: _Widget_|_Sizer_|_int tuple_, obj_type: _str_, proportions: _float tuple_, alignments: _str tuple_, borders: _int tuple_)
+Create a cell to contain the given object `obj`.  
+`SizerCell` instances should never be created by application code, as they are automatically created when adding objects to a sizer.
+<br/><br/>
+
+### `destroy`()
+Destroy this cell and the object it contains.
+<br/><br/>
+
+### `update_min_size`() -> int tuple
+This method should usually not be called by application code, as this is the task of the containing sizer.
+<br/><br/>
+
+### `set_size`(size: _int tuple_)
+Set the width and height of this cell.  
+This method should usually not be called by application code, as this is the task of the containing sizer.
+<br/><br/>
+
+### `get_size`() -> int tuple
+Return the width and height of this cell.
+<br/><br/>
+
+### **Public attributes**
+**`type` -> str:** the type of the object in this cell (`Widget`, `Sizer` or `(width, height)` tuple).  
+**`object` -> Widget|Sizer|int tuple:** the object in this cell.  
+**`sizer` -> Sizer:** the sizer that this cell belongs to.  
+**`proportions` -> float tuple:** the proportions associated with this cell.  
+**`alignments` -> str tuple:** the sides of this cell that its object is aligned to.  
+**`borders` -> int tuple:** the offsets of this cell's object from the sides of the cell.  
+**`object_offset` ->  int tuple:** the left and top offsets of this cell's object.  
+**`min_size` ->  int tuple:** the minimum size of this cell needed to accommodate its object and the borders around it.
+<br/><br/>
+
+## class `Widget`
+
+### `__init__`(dgui_obj: _DirectGuiWidget_)
+Create a widget to connect the given DirectGuiWidget `dgui_obj` to the layout system.
+<br/><br/>
+
+### `destroy`()
+Destroy this widget and the `DirectGuiWidget` it is associated with.  
+It is usually not necessary to call this method directly; it gets called automatically when destroying the sizer cell it is contained in.
+<br/><br/>
+
+### `set_size`(size: _int tuple_) -> int tuple
+Set the width and height of this widget.  
+This method should usually not be called by application code, as this is the task of the containing sizer.
+<br/><br/>
+
+### `get_size`() -> int tuple
+Return the width and height of this widget.
+<br/><br/>
+
+### `set_pos`(pos: _int tuple_)
+Set the new pixel coordinates of this widget.  
+This method should usually not be called by application code, as this is the task of the containing sizer.
+<br/><br/>
+
+### `get_pos`() -> int tuple
+Return the current (x, y) pixel coordinates of this widget.
+<br/><br/>
+
+### `reset_frame_size`()
+Calculate the new minimum size of this widget and call `resetFrameSize()` on the `DirectGuiWidget` it is associated with.
+<br/><br/>
+
+### **Public attributes**
+**`type` -> str:** `"widget"`.  
+**`sizer` -> Sizer:** the sizer assigned to this widget.  
+**`sizer_cell` -> SizerCell:** the sizer cell that this widget is contained in.  
+**`min_size` ->  int tuple:** the minimum size of this widget.
+<br/><br/>
+
+## class `ScrolledListWidget`
+
+### `__init__`(dgui_obj: _DirectScrolledList_, scrollbtn_proportion: _float_, scrollbtn_borders: _int tuple_, itemframe_borders: _int tuple_, margins: _int tuple_)
+Create a widget to connect the given DirectScrolledList `dgui_obj` to the layout system.  
+The `margins` specify the left and right borders around the items in the frame.
+<br/><br/>
+
+### `add_item`(item: _DirectGuiWidget_, refresh: _bool_, expand: _bool_)
+Add the DirectGuiWidget `item` to this list.  
+The `refresh` parameter (default `False`) is passed to the `DirectScrolledList.addItem` method.  
+If `expand` is `True` (the default), the item will take up the available width of the frame.
+<br/><br/>
+
+### `remove_item`(item: _DirectGuiWidget_, refresh: _bool_)
+Remove the DirectGuiWidget `item` from this list.  
+The `refresh` parameter (default `False`) is passed to the `DirectScrolledList.removeItem` method.
+<br/><br/>
+
+## class `ScrolledFrameWidget`
+
+### `__init__`(dgui_obj: _DirectScrolledFrame_, scroll_dir: _str_)
+Create a widget to connect the given DirectScrolledFrame `dgui_obj` to the layout system.
