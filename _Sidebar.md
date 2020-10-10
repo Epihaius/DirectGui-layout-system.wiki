@@ -5,7 +5,7 @@
   * [Adding space between objects in a sizer](https://github.com/Epihaius/DirectGui-layout-system/wiki#adding-space-between-objects-in-a-sizer)
     * [Inserting gaps between rows and columns](https://github.com/Epihaius/DirectGui-layout-system/wiki#inserting-gaps-between-rows-and-columns)
     * [Adding borders around objects](https://github.com/Epihaius/DirectGui-layout-system/wiki#adding-borders-around-objects)
-  * [Requesting space for cells in a row or column using proportions](https://github.com/Epihaius/DirectGui-layout-system/wiki#requesting-space-for-cells-in-a-row-or-column-using-proportions)
+  * [Requesting space for cells using row or column proportions](https://github.com/Epihaius/DirectGui-layout-system/wiki#requesting-space-for-cells-using-row-or-column-proportions)
     * [The effect of borders on proportions](https://github.com/Epihaius/DirectGui-layout-system/wiki#the-effect-of-borders-on-proportions)
   * [Aligning an object within its cell](https://github.com/Epihaius/DirectGui-layout-system/wiki#aligning-an-object-within-its-cell)
   * [Distribution of available space - quick recap](https://github.com/Epihaius/DirectGui-layout-system/wiki#distribution-of-available-space---quick-recap)
