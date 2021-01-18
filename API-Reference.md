@@ -49,6 +49,22 @@ Recalculate the minimum size of this sizer.
 This method should usually not be called by application code, as this is the task of the containing sizer.
 <br/><br/>
 
+### _static_ `get_global_default_proportions`() → float tuple
+Return the proportions to be applied to *any* sizer's columns and rows when there is no explicitly set proportion and no proportions associated with any cells for those columns and/or rows.
+<br/><br/>
+
+### _static_ `set_global_default_proportions`(column_proportion: _float_, row_proportion: _float_)
+Set the proportions to be applied to *any* sizer's columns and rows when there is no explicitly set proportion and no proportions associated with any cells for those columns and/or rows. The default value for both parameters is `0.0`.
+<br/><br/>
+
+### `get_default_proportions`() → float tuple
+Return the proportions to be applied to *this* sizer's columns and rows when there is no explicitly set proportion and no proportions associated with any cells for those columns and/or rows.
+<br/><br/>
+
+### `set_default_proportions`(column_proportion: _float_, row_proportion: _float_)
+Set the proportions to be applied to *this* sizer's columns and rows when there is no explicitly set proportion and no proportions associated with any cells for those columns and/or rows. The default value for both parameters is `-1.0`, meaning that the global defaults will be used instead.
+<br/><br/>
+
 ### `has_row_proportion`(index: _int_) → bool
 Check whether a vertical proportion has been explicitly set for the row with the given index.
 <br/><br/>
@@ -58,13 +74,13 @@ Return the vertical proportion that has been explicitly set for the row with the
 It is an error to call this if [`has_row_proportion(index)`](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#has_row_proportionindex-int---bool) returns False.
 <br/><br/>
 
-### set_row_proportion(index: _int_, proportion: _float_)
+### `set_row_proportion`(index: _int_, proportion: _float_)
 Explicitly set a vertical proportion for the row with the given index. It will override the vertical proportions associated with any cell added to that row.
 <br/><br/>
 
 ### `clear_row_proportion`(index: _int_)
 Remove the vertical proportion that has been explicitly set for the row with the given index.  
-This undoes the effect of a previous call to [`set_row_proportion`](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#set_row_proportionindex-int-proportion-float) for that row; its new vertical proportion will be the largest one of those associated with its cells.
+This undoes the effect of a previous call to [`set_row_proportion`](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#set_row_proportionindex-int-proportion-float) for that row; its new vertical proportion will be the largest one of those associated with its cells (or the local or global default value if there are no proportions associated with any cells).
 <br/><br/>
 
 ### `clear_row_proportions`()
@@ -81,13 +97,13 @@ Return the horizontal proportion that has been explicitly set for the column wit
 It is an error to call this if [`has_column_proportion(index)`](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#has_column_proportionindex-int---bool) returns False.
 <br/><br/>
 
-### set_column_proportion(index: _int_, proportion: _float_)
+### `set_column_proportion`(index: _int_, proportion: _float_)
 Explicitly set a horizontal proportion for the column with the given index. It will override the horizontal proportions associated with any cell added to that column.
 <br/><br/>
 
 ### `clear_column_proportion`(index: _int_)
 Remove the horizontal proportion that has been explicitly set for the column with the given index.  
-This undoes the effect of a previous call to [`set_column_proportion`](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#set_column_proportionindex-int-proportion-float) for that column; its new horizontal proportion will be the largest one of those associated with its cells.
+This undoes the effect of a previous call to [`set_column_proportion`](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#set_column_proportionindex-int-proportion-float) for that column; its new horizontal proportion will be the largest one of those associated with its cells (or the local or global default value if there are no proportions associated with any cells).
 <br/><br/>
 
 ### `clear_column_proportions`()
@@ -100,17 +116,12 @@ Remove the proportions that were explicitly set for any of the rows and columns 
 See [`clear_row_proportion`](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#clear_row_proportionindex-int) and [`clear_column_proportion`](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#clear_column_proportionindex-int).
 <br/><br/>
 
-### `set_size`(size: _int tuple_, force: _bool_)
-Set the width and height of this sizer and all of the objects controlled by it.  
-This method should usually not be called by application code, as this is the task of the containing sizer.
-<br/><br/>
-
 ### `get_size`() → int tuple
 Return the width and height of this sizer.
 <br/><br/>
 
-### `set_pos`(pos: _int tuple_)
-Set the new coordinates of this sizer.  
+### `set_size`(size: _int tuple_, force: _bool_)
+Set the width and height of this sizer and all of the objects controlled by it.  
 This method should usually not be called by application code, as this is the task of the containing sizer.
 <br/><br/>
 
@@ -118,7 +129,12 @@ This method should usually not be called by application code, as this is the tas
 Return the current coordinates of this sizer.
 <br/><br/>
 
-### `update_positions`(start_pos: _int tuple_)
+### `set_pos`(pos: _int tuple_)
+Set the new coordinates of this sizer.  
+This method should usually not be called by application code, as this is the task of the containing sizer.
+<br/><br/>
+
+### `update_positions`()
 Update the coordinates of this sizer and all of the objects controlled by it.  
 This method should usually not be called by application code, as this is the task of the containing sizer.
 <br/><br/>
@@ -167,7 +183,7 @@ Return the width and height of this cell.
 <br/><br/>
 
 ### **Public attributes**
-**`type` → str:** the type of the object in this cell ([`Widget`](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#class-widget), [`Sizer`](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#class-sizer) or `(width, height)` tuple).  
+**`type` → str:** the type of the object in this cell (`"widget"`, `"sizer"` or `"size"`).  
 **`object` → [Widget](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#class-widget)|[Sizer](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#class-sizer)|int tuple:** the object in this cell.  
 **`sizer` → [Sizer](https://github.com/Epihaius/DirectGui-layout-system/wiki/API-Reference#class-sizer):** the sizer that this cell belongs to.  
 **`proportions` → float tuple:** the proportions associated with this cell.  
