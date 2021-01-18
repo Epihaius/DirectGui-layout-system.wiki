@@ -175,15 +175,31 @@ The minimum size of a cell is the sum of the minimum size of the contained objec
 The available space in a sizer depends on the minimum sizes of its rows and columns and the gaps between them. When there is more than strictly needed by a row or column, a choice needs to be made regarding the use of this space.
 
 A proportion is used to decide how much of the available space (in a certain direction) will be taken up by a particular row or column (and transferred to all of its cells).
-Both horizontal and vertical proportions need to be specified together:
+
+Default proportions can be set per sizer (local defaults), but also for all sizers (global defaults). The initial local default proportion for rows and columns is `-1.0`, meaning that the global default proportions (initially set to `0.0`) will be used instead.
+
+```python
+# set a default vertical proportion of 1.0 for all rows of all sizers but no
+# new default horizontal proportion for any columns
+Sizer.set_global_default_proportions(row_proportion=1.)
+# create a new sizer...
+sizer = Sizer("horizontal")
+# ...and set its own default vertical proportion for all of its rows to 0.0
+# to override the global default value, but leave the default horizontal
+# value to -1.0, so the global default will be used for that instead
+sizer.set_default_proportions(row_proportion=0.)
+```
+
+To request specific proportions for a particular object added to a sizer, pass in the desired values to the `Sizer.add` method. Both horizontal and vertical proportions need to be specified together for the `proportions` parameter:
 
 ```python
 # Add a widget, requesting a horizontal proportion of 1.0 for its column but no
-# vertical proportion for its row
+# individual vertical proportion for its row
 sizer.add(widget, proportions=(1., 0.))
 ```
 
-A proportion requested using the `Sizer.add` method gets associated with the cell of the added object.
+The requested proportions get associated with the cell of the added object. That means that when the cell is removed from its sizer and later added to a different row and/or column, those proportions will then affect that new row and/or column instead of the old one. This can preserve the way the object gets resized.
+
 If no cells of a particular row or column have a non-zero proportion, this row or column will not make use of the excess space at all; it will simply keep its minimum size.
 
 A proportion is only meaningful in the presence of other rows or columns with a proportion. If only one row or column has a non-zero proportion, it will take up ALL available space, no matter how small the given value actually is. When there are multiple rows or columns with non-zero proportions, the available space is divided between them, depending on the ratio of those proportions:
@@ -201,7 +217,7 @@ The actual values don't matter that much; they could be 2.0 and 4.0 or 0.5 and 1
 
 Especially when working with a grid-like sizer, it is important to note that the proportion applied to a column will be the largest of all horizontal proportions associated with its cells. Similarly, the proportion applied to a row will be the largest of all vertical proportions associated with its cells.
 
-Sometimes it may be convenient to have a row or column set to resize proportionately, without having to associate that proportion with any of its cells (e.g. when the index of that row or column is known in advance). To that end, an explicit proportion can be set for a row or column.
+Sometimes it may be convenient to have a row or column set to resize proportionately (overriding the defaults), without having to associate that proportion with any of its cells (e.g. when the index of that row or column is known in advance). To that end, an explicit proportion can be set for a row or column.
 In that case, it overrides the corresponding proportions that have been associated with the cells of that row or column:
 
 ```python
@@ -229,7 +245,7 @@ sizer.add(widget4)
 sizer.add(widget5, proportions=(.5, 0.))
 ```
 
-It is also possible to clear an explicitly set proportion, in which case the largest of the corresponding proportions associated with the cells of the row or column is used instead:
+It is also possible to clear an explicitly set proportion, in which case the largest of the corresponding proportions associated with the cells of the row or column is used instead (or the defaults, if no cells have proportions associated with them):
 
 ```python
 # clear the explicit horizontal proportion that was set for the third column
@@ -284,5 +300,5 @@ sizer.add(widget2, alignments=("center", "max"))
 
 Assigning space to objects in a sizer occurs in several steps.
 * In the first step, a certain width and height get assigned to the sizer itself.
-* In a second step, the width is assigned proportionately to the columns of the sizer, while the height is assigned proportionately to its rows. Each cell (the "intersection" of a particular row and column) will have the width of its column and the height of its row. These proportions can be set directly for a specific row or column, or they can be associated with a specific cell. The former will override the latter. In case only the latter is done, a row or column will be given the largest of the proportions associated with its cells.
+* In a second step, the width is assigned proportionately to the columns of the sizer, while the height is assigned proportionately to its rows. Each cell (the "intersection" of a particular row and column) will have the width of its column and the height of its row. These proportions can be set directly for a specific row or column, or they can be associated with a specific cell. The former will override the latter. In case only the latter is done, a row or column will be given the largest of the proportions associated with its cells. If neither is done, default values will be applied.
 * In a third and final step, an object within a cell can be assigned all of its cell's width and/or height by setting its horizontal and/or vertical alignment to `"expand"`. (The other alignment options leave the object at its minimum size and only affect its placement within its cell.)
